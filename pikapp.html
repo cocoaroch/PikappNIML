@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Your Perfect Pikapp Night</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --garnet: #8a1538;
+    --garnet-dark: #4a0a1d;
+    --gold: #f2c14e;
+    --cream: #fff6e0;
+    --ink: #1a0a10;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 10%, #2b0a16 0%, var(--ink) 60%);
+    color: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; overflow-x: hidden;
+  }
+  /* disco sparkle background */
+  .sparkle { position: fixed; border-radius: 50%; background: var(--gold); opacity: .5;
+    animation: twinkle 3s infinite ease-in-out; pointer-events: none; }
+  @keyframes twinkle { 0%,100% { opacity: .1; transform: scale(.6);} 50% { opacity: .8; transform: scale(1.2);} }
+
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 560px;
+    background: linear-gradient(160deg, var(--garnet) 0%, var(--garnet-dark) 100%);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: 32px 28px;
+    box-shadow: 0 0 40px rgba(242,193,78,.25), 8px 8px 0 var(--gold);
+  }
+  h1 { font-family: 'Bungee', cursive; font-size: 2.1rem; line-height: 1.1; color: var(--gold); text-align: center; }
+  .sub { text-align: center; margin: 14px 0 26px; opacity: .85; }
+  .big-emoji { font-size: 3.4rem; text-align: center; margin-bottom: 10px; }
+
+  .progress { height: 10px; background: rgba(0,0,0,.35); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .progress > div { height: 100%; background: var(--gold); transition: width .35s ease; }
+  .step { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 18px; }
+
+  .q-emoji { font-size: 2.6rem; }
+  .question { font-family: 'Bungee', cursive; font-size: 1.45rem; margin: 6px 0 20px; line-height: 1.25; }
+  .hint { font-size: .85rem; opacity: .7; margin: -12px 0 16px; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt {
+    background: var(--cream); color: var(--ink);
+    border: 2px solid transparent; border-radius: 14px;
+    padding: 14px 12px; font: 600 1rem 'Space Grotesk', sans-serif;
+    cursor: pointer; transition: transform .12s, background .12s, border-color .12s;
+    text-align: left;
+  }
+  .opt:hover { transform: translateY(-2px) rotate(-.5deg); border-color: var(--gold); }
+  .opt.selected { background: var(--gold); border-color: var(--cream); }
+  .other-row { display: flex; gap: 8px; margin-top: 12px; }
+  .other-row input {
+    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid var(--gold);
+    background: rgba(0,0,0,.3); color: var(--cream); font: 1rem 'Space Grotesk', sans-serif;
+  }
+  .other-row input::placeholder { color: rgba(255,246,224,.5); }
+
+  .btn {
+    display: inline-block; background: var(--gold); color: var(--ink);
+    font: 1rem 'Bungee', cursive; border: none; border-radius: 14px;
+    padding: 14px 26px; cursor: pointer; box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.ghost { background: transparent; color: var(--cream); box-shadow: none; border: 2px solid var(--cream); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .nav { display: flex; justify-content: space-between; margin-top: 22px; gap: 10px; }
+  .center { text-align: center; }
+
+  /* recap "receipt" */
+  .receipt {
+    background: var(--cream); color: var(--ink); border-radius: 12px;
+    padding: 22px 20px; margin: 18px 0 22px; font-size: .95rem;
+    position: relative;
+  }
+  .receipt h2 { font-family: 'Bungee', cursive; font-size: 1.1rem; text-align: center; color: var(--garnet); }
+  .receipt .date { text-align: center; font-size: .75rem; opacity: .6; margin-bottom: 14px; }
+  .line { display: flex; gap: 10px; padding: 9px 0; border-top: 1px dashed rgba(0,0,0,.25); }
+  .line .time { font-weight: 700; color: var(--garnet); min-width: 62px; font-size: .8rem; padding-top: 2px; }
+  .line .label { font-size: .75rem; text-transform: uppercase; opacity: .6; letter-spacing: .05em; }
+  .line .val { font-weight: 700; }
+  .rating { text-align: center; margin-top: 14px; font-family: 'Bungee', cursive; color: var(--garnet); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--gold);
+    color: var(--ink); padding: 10px 18px; border-radius: 99px; font-weight: 700; opacity: 0; transition: opacity .25s; z-index: 5; }
+  .toast.show { opacity: 1; }
+
+  .fade-in { animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none; } }
+
+  @media (max-width: 440px) {
+    h1 { font-size: 1.7rem; }
+    .options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="app"></div>
+<div class="toast" id="toast">Copied! 📋</div>
+
+<script>
+/* =========================================================
+   ✏️  EDIT THIS PART — swap the placeholders for real names
+   ========================================================= */
+
+// Everyone who can show up as an answer to the "who" questions
+const PEOPLE = [
+  "Brother 1", "Brother 2", "Brother 3", "Brother 4",
+  "Brother 5", "Brother 6", "Brother 7", "Brother 8"
+];
+
+const VENUES    = ["Venue 1", "Venue 2", "Venue 3", "Venue 4"];
+const HOUSES    = ["House 1", "House 2", "House 3", "House 4"];
+const POSTGAMES = ["Postgame Spot 1", "Postgame Spot 2", "Postgame Spot 3", "Postgame Spot 4"];
+const DJS       = PEOPLE; // or make your own list, e.g. ["DJ Somebody", "Brother 3", ...]
+
+// Each question: text, emoji, options, a timestamp for the recap,
+// and multi: true if you can pick more than one.
+const QUESTIONS = [
+  { key: "venue",    emoji: "📍", q: "What venue are we going to?",            options: VENUES,    time: "11:00 PM", label: "Venue" },
+  { key: "pgWho",    emoji: "🍻", q: "Who's the pregame with?",                 options: PEOPLE,    time: "8:30 PM",  label: "Pregame crew", multi: true },
+  { key: "pgHouse",  emoji: "🏠", q: "What house is the pregame at?",           options: HOUSES,    time: "8:30 PM",  label: "Pregame house" },
+  { key: "blackout", emoji: "🫠", q: "Who blacks out the worst at the venue?",  options: PEOPLE,    time: "12:15 AM", label: "Worst blackout" },
+  { key: "dj",       emoji: "🎧", q: "Who's DJing?",                            options: DJS,       time: "11:30 PM", label: "On the decks" },
+  { key: "shots",    emoji: "🥃", q: "Who buys you shots?",                     options: PEOPLE,    time: "11:45 PM", label: "Shot sponsor" },
+  { key: "rizz",     emoji: "😬", q: "Who rizzes you and you're uncomfortable?", options: PEOPLE,   time: "12:30 AM", label: "Unwanted rizz" },
+  { key: "post",     emoji: "🌙", q: "Where is the postgame?",                  options: POSTGAMES, time: "1:45 AM",  label: "Postgame" },
+  { key: "postWho",  emoji: "👀", q: "Who's there?",                            options: PEOPLE,    time: "1:45 AM",  label: "Postgame crew", multi: true },
+  { key: "home",     emoji: "🚕", q: "Who do you go home with?",                options: PEOPLE,    time: "3:00 AM",  label: "Ride home with" },
+  { key: "twoman",   emoji: "✌️", q: "Who's the twoman with?",                  options: PEOPLE,    time: "3:30 AM",  label: "Twoman with" },
+];
+
+const TITLE = "Build Your Perfect Pikapp Night";
+
+/* =========================================================
+   Game logic — no need to touch below unless you want to
+   ========================================================= */
+const app = document.getElementById("app");
+let current = 0;
+let answers = {};
+
+function sparkles() {
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("div");
+    s.className = "sparkle";
+    const size = Math.random() * 4 + 2;
+    Object.assign(s.style, {
+      width: size + "px", height: size + "px",
+      left: Math.random() * 100 + "vw", top: Math.random() * 100 + "vh",
+      animationDelay: Math.random() * 3 + "s"
+    });
+    document.body.appendChild(s);
+  }
+}
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function renderStart() {
+  app.innerHTML = `
+    <div class="fade-in">
+      <div class="big-emoji">🪩🍻🔥</div>
+      <h1>${esc(TITLE)}</h1>
+      <p class="sub">${QUESTIONS.length} questions. Zero regrets (maybe).<br>Pick your answers and get your night's itinerary.</p>
+      <div class="center"><button class="btn" id="start">Let's Go 🚀</button></div>
+    </div>`;
+  document.getElementById("start").onclick = () => { current = 0; answers = {}; renderQuestion(); };
+}
+
+function getSelected(q) {
+  const a = answers[q.key];
+  if (q.multi) return Array.isArray(a) ? a : [];
+  return a ? [a] : [];
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const selected = getSelected(q);
+  const customVals = selected.filter(v => !q.options.includes(v));
+  const pct = (current / QUESTIONS.length) * 100;
+
+  app.innerHTML = `
+    <div class="fade-in">
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <div class="step">Question ${current + 1} of ${QUESTIONS.length}</div>
+      <div class="q-emoji">${q.emoji}</div>
+      <div class="question">${esc(q.q)}</div>
+      ${q.multi ? `<div class="hint">Pick as many as you want</div>` : ""}
+      <div class="options">
+        ${q.options.map(o => `<button class="opt ${selected.includes(o) ? "selected" : ""}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
+      </div>
+      <div class="other-row">
+        <input id="other" placeholder="Someone else? Type it…" value="${esc(customVals.join(", "))}" maxlength="40">
+      </div>
+      <div class="nav">
+        <button class="btn ghost" id="back">${current === 0 ? "Home" : "← Back"}</button>
+        <button class="btn" id="next" ${selected.length ? "" : "disabled"}>${current === QUESTIONS.length - 1 ? "See My Night 🌃" : "Next →"}</button>
+      </div>
+    </div>`;
+
+  const nextBtn = document.getElementById("next");
+  const other = document.getElementById("other");
+
+  app.querySelectorAll(".opt").forEach(btn => {
+    btn.onclick = () => {
+      const val = btn.dataset.val;
+      if (q.multi) {
+        let arr = getSelected(q).filter(v => q.options.includes(v));
+        arr = arr.includes(val) ? arr.filter(v => v !== val) : [...arr, val];
+        const typed = other.value.trim();
+        answers[q.key] = typed ? [...arr, typed] : arr;
+        btn.classList.toggle("selected");
+      } else {
+        answers[q.key] = val;
+        other.value = "";
+        app.querySelectorAll(".opt").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        setTimeout(next, 220); // auto-advance on single pick
+      }
+      nextBtn.disabled = getSelected(q).length === 0;
+    };
+  });
+
+  other.oninput = () => {
+    const typed = other.value.trim();
+    if (q.multi) {
+      const picked = getSelected(q).filter(v => q.options.includes(v));
+      answers[q.key] = typed ? [...picked, typed] : picked;
+    } else {
+      if (typed) {
+        answers[q.key] = typed;
+        app.querySelectorAll(".opt").forEach(b => b.classList.remove("selected"));
+      } else delete answers[q.key];
+    }
+    nextBtn.disabled = getSelected(q).length === 0;
+  };
+  other.onkeydown = e => { if (e.key === "Enter" && !nextBtn.disabled) next(); };
+
+  document.getElementById("back").onclick = () => {
+    if (current === 0) renderStart(); else { current--; renderQuestion(); }
+  };
+  nextBtn.onclick = next;
+}
+
+function next() {
+  if (current < QUESTIONS.length - 1) { current++; renderQuestion(); }
+  else renderResults();
+}
+
+function fmt(v) { return Array.isArray(v) ? v.join(", ") : v; }
+
+function timeToMinutes(t) {
+  const [hm, ap] = t.split(" ");
+  let [h, m] = hm.split(":").map(Number);
+  if (ap === "PM" && h !== 12) h += 12;
+  if (ap === "AM" && h === 12) h = 0;
+  if (h < 12 && ap === "AM") h += 24; // after-midnight sorts last
+  return h * 60 + m;
+}
+
+const RATINGS = [
+  "⭐⭐⭐⭐⭐ Legendary. Tell your grandkids.",
+  "⭐⭐⭐⭐ Elite night. Hydrate tomorrow.",
+  "🔥 Certified Pike classic.",
+  "💀 Your group chat will never let this go.",
+  "🏆 Hall of Fame night. Frame this.",
+];
+
+function renderResults() {
+  const timeline = [...QUESTIONS].sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+  const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  const rating = RATINGS[Math.floor(Math.random() * RATINGS.length)];
+
+  app.innerHTML = `
+    <div class="fade-in">
+      <div class="big-emoji">🌃</div>
+      <h1>Your Perfect Pikapp Night</h1>
+      <div class="receipt">
+        <h2>✦ THE ITINERARY ✦</h2>
+        <div class="date">${esc(today)}</div>
+        ${timeline.map(q => `
+          <div class="line">
+            <div class="time">${q.time}</div>
+            <div>
+              <div class="label">${q.emoji} ${esc(q.label)}</div>
+              <div class="val">${esc(fmt(answers[q.key]))}</div>
+            </div>
+          </div>`).join("")}
+        <div class="rating">${rating}</div>
+      </div>
+      <div class="nav">
+        <button class="btn ghost" id="again">↺ Redo</button>
+        <button class="btn" id="share">Copy & Share 📋</button>
+      </div>
+    </div>`;
+
+  document.getElementById("again").onclick = () => { current = 0; answers = {}; renderQuestion(); };
+  document.getElementById("share").onclick = () => {
+    const text = `🌃 MY PERFECT PIKAPP NIGHT 🌃\n\n` +
+      timeline.map(q => `${q.time} ${q.emoji} ${q.label}: ${fmt(answers[q.key])}`).join("\n") +
+      `\n\n${rating}\nBuild yours: ${location.href}`;
+    navigator.clipboard.writeText(text).then(() => {
+      const t = document.getElementById("toast");
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    });
+  };
+}
+
+sparkles();
+renderStart();
+</script>
+</body>
+</html>
